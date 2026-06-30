@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Flashcards • Family Vocabulary</title>
+    <style>
+        :root {
+            --immediate: #4f7df3;
+            --extended: #10b981;
+            --in-laws: #f59e0b;
+            --relationships: #8b5cf6;
+            --comparison: #ef4444;
+            --practice: #7B1FA2;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+            padding: 16px;
+            max-width: 1200px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            color: #0f172a;
+            text-align: center;
+            margin-bottom: 0.25rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #475569;
+            margin-bottom: 20px;
+            font-style: italic;
+            font-size: 0.95rem;
+        }
+        
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+            justify-content: center;
+        }
+        
+        .category-btn {
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .category-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .immediate-btn { background-color: var(--immediate); color: white; }
+        .extended-btn { background-color: var(--extended); color: white; }
+        .inlaws-btn { background-color: var(--in-laws); color: white; }
+        .relationships-btn { background-color: var(--relationships); color: white; }
+        .comparison-btn { background-color: var(--comparison); color: white; }
+        .practice-btn { background-color: var(--practice); color: white; }
+        
+        .flashcards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 20px;
+        }
+        
+        .flashcard {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.25s;
+            border-left: 6px solid;
+            position: relative;
+        }
+        .flashcard:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.1);
+        }
+        .flashcard.immediate { border-color: var(--immediate); }
+        .flashcard.extended { border-color: var(--extended); }
+        .flashcard.inlaws { border-color: var(--in-laws); }
+        .flashcard.relationships { border-color: var(--relationships); }
+        .flashcard.comparison { border-color: var(--comparison); }
+        .flashcard.practice { border-color: var(--practice); }
+        
+        .flashcard-header {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .flashcard-header .emoji { font-size: 1.4rem; }
+        
+        .content { display: none; }
+        .content.active { display: block; animation: fadeIn 0.3s ease; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question {
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 14px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+        
+        .answer, .explanation, .examples, .tip, .structure {
+            padding: 12px;
+            border-radius: 12px;
+            margin: 10px 0;
+            pointer-events: none;
+        }
+        .answer { background: #e0f2fe; border-left: 3px solid var(--immediate); }
+        .explanation { background: #dcfce7; border-left: 3px solid var(--extended); }
+        .examples { background: #fff3e0; border-left: 3px solid var(--in-laws); }
+        .tip { background: #fff1cf; border-left: 3px solid #f4b942; }
+        .structure { background: #e6f0ff; border-left: 3px solid #4caf50; font-family: monospace; }
+        .practice-content { background: #f9eefc; padding: 12px; border-radius: 12px; margin: 10px 0; border-left: 3px solid var(--practice); }
+        
+        .example-item {
+            margin-bottom: 8px;
+            padding: 6px 6px 6px 20px;
+            position: relative;
+            background: #fafafa;
+            border-radius: 8px;
+        }
+        .example-item:before { content: "→"; position: absolute; left: 4px; color: #4b5563; }
+        .example-item .example-text {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .example-item .example-en { font-weight: 500; }
+        .example-item .example-pt { color: #475569; font-size: 0.9rem; }
+        
+        .practice-item {
+            margin-bottom: 16px;
+            padding: 12px;
+            background: #ffffffcc;
+            border-radius: 16px;
+            border-left: 3px solid var(--practice);
+        }
+        .practice-question { font-weight: 700; color: #7B1FA2; margin-bottom: 8px; }
+        
+        .quiz-options {
+            list-style: none;
+            padding-left: 0;
+            margin: 6px 0;
+        }
+        .quiz-options li {
+            background: #f8fafc;
+            margin: 5px 0;
+            padding: 8px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            border: 1px solid #e2e8f0;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .quiz-options li:hover {
+            background: #e2e8f0;
+            transform: translateX(3px);
+        }
+        .correct { background: #c8f0d1 !important; border-color: #2c7a2c !important; }
+        .incorrect { background: #fcd0cf !important; border-color: #c53030 !important; }
+        
+        .practice-answer {
+            background: #f0f4ff;
+            padding: 8px 12px;
+            border-radius: 14px;
+            margin-top: 8px;
+            display: none;
+            font-size: 0.9rem;
+        }
+        .practice-answer.active { display: block; }
+        
+        .audio-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 6px 0 4px;
+            pointer-events: auto;
+            position: relative;
+            z-index: 5;
+        }
+        .audio-btn {
+            background: #eef2f6;
+            border: none;
+            border-radius: 30px;
+            padding: 3px 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #1f2a44;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            pointer-events: auto;
+            position: relative;
+            z-index: 10;
+        }
+        .audio-btn:hover { background: #d0d9e6; }
+        .audio-btn.playing { background: #4f7df3; color: white; }
+        .audio-btn.playing::after {
+            content: " ▶";
+            font-size: 0.7rem;
+        }
+        
+        .shadowing-text {
+            background: #f0f7ff;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border-left: 3px solid #4f7df3;
+            margin: 6px 0;
+            font-style: italic;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 8px 0;
+        }
+        .comparison-grid .comp-item {
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        .comparison-grid .comp-item strong {
+            display: block;
+            color: #0f172a;
+            font-size: 1rem;
+        }
+        .comparison-grid .comp-item .comp-desc {
+            font-size: 0.85rem;
+            color: #475569;
+            margin-top: 4px;
+        }
+        
+        .hidden { display: none; }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #777;
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+        footer a { color: #1d4b8f; text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+        
+        .practice-section-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--practice);
+            margin: 12px 0 8px;
+            padding: 6px 12px;
+            background: #f3e8f7;
+            border-radius: 30px;
+            display: inline-block;
+        }
+        
+        @media (max-width: 640px) {
+            body { padding: 12px; }
+            .flashcards-container { grid-template-columns: 1fr; }
+            .category-btn { padding: 5px 12px; font-size: 0.8rem; }
+            h1 { font-size: 1.5rem; }
+            .comparison-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <h1>👨‍👩‍👧‍👦 Family Vocabulary</h1>
+    <div class="subtitle">🔊 Clique nos cards para explorar · Áudio American & British</div>
+    
+    <div class="categories">
+        <button class="category-btn immediate-btn" onclick="filterCards('immediate')">👪 Immediate</button>
+        <button class="category-btn extended-btn" onclick="filterCards('extended')">👨‍👩‍👧‍👦 Extended</button>
+        <button class="category-btn inlaws-btn" onclick="filterCards('inlaws')">🤝 In-Laws</button>
+        <button class="category-btn relationships-btn" onclick="filterCards('relationships')">💞 Relationships</button>
+        <button class="category-btn comparison-btn" onclick="filterCards('comparison')">⚖️ Comparisons</button>
+        <button class="category-btn practice-btn" onclick="filterCards('practice')">📝 Practice</button>
+        <button class="category-btn" onclick="filterCards('all')" style="background: #2d3748; color: white;">📚 All</button>
+    </div>
+    
+    <div class="flashcards-container" id="flashcardContainer">
+        <!-- Os flashcards serão inseridos via JavaScript -->
+    </div>
+    
+    <footer>
+        Inglês Profissional • Preparação para Exames • Cambridge • IELTS • TOEFL • Duolingo English Test (DET)<br>
+        <span class="copyright">© English VClass • Edson D'Aguiar</span>
+        • Agende Aulas <a href="https://wa.me/5541991725009" target="_blank">• VClass English •</a>
+    </footer>
+    
+    <script>
+        // ===== DADOS DOS FLASHCARDS =====
+        const flashcardData = [
+            {
+                id: 'immediate',
+                emoji: '👪',
+                title: 'Immediate Family',
+                borderClass: 'immediate',
+                question: 'What is "immediate family" in English?',
+                answer: '<strong>Immediate family</strong> – parents, siblings, spouse, and children. (Pais, irmãos, cônjuge e filhos.)',
+                explanation: '✅ It usually includes: mother, father, brother, sister, husband, wife, son, daughter.',
+                examples: [
+                    { en: "My immediate family includes my parents and my sister.", pt: "Minha família imediata inclui meus pais e minha irmã." },
+                    { en: "She has a large immediate family with three brothers.", pt: "Ela tem uma família imediata grande com três irmãos." },
+                    { en: "What does your immediate family do for a living?", pt: "O que sua família imediata faz da vida?" }
+                ],
+                tip: '👪 In English, "immediate family" usually refers to parents, siblings, spouse, and children.'
+            },
+            {
+                id: 'extended',
+                emoji: '👨‍👩‍👧‍👦',
+                title: 'Extended Family',
+                borderClass: 'extended',
+                question: 'What is "extended family" in English?',
+                answer: '<strong>Extended family</strong> – relatives beyond the nuclear family: aunts, uncles, grandparents, cousins, etc.',
+                explanation: '✅ Includes: grandmother, grandfather, aunt, uncle, cousin, nephew, niece.',
+                examples: [
+                    { en: "My extended family lives in different cities.", pt: "Minha família extensa mora em cidades diferentes." },
+                    { en: "We have a big extended family reunion every year.", pt: "Temos uma grande reunião da família extensa todo ano." },
+                    { en: "How many cousins do you have in your extended family?", pt: "Quantos primos você tem na sua família extensa?" }
+                ],
+                tip: '👨‍👩‍👧‍👦 In English, "extended family" includes relatives like aunts, uncles, and grandparents.'
+            },
+            {
+                id: 'inlaws',
+                emoji: '🤝',
+                title: 'In-Laws',
+                borderClass: 'inlaws',
+                question: 'What are "in-laws" in English?',
+                answer: '<strong>In-laws</strong> – relatives by marriage: mother-in-law, father-in-law, sister-in-law, brother-in-law.',
+                explanation: '✅ Spouse\'s parents, siblings, and their spouses. (Sogros, cunhados, etc.)',
+                examples: [
+                    { en: "My mother-in-law is coming to visit this weekend.", pt: "Minha sogra virá visitar neste fim de semana." },
+                    { en: "I have two brothers-in-law; both are married to my sisters.", pt: "Tenho dois cunhados; ambos são casados com minhas irmãs." },
+                    { en: "How do you get along with your in-laws?", pt: "Como você se dá com seus sogros/cunhados?" }
+                ],
+                tip: '🤝 "In-laws" always refers to relatives through marriage, not blood.'
+            },
+            {
+                id: 'relationships',
+                emoji: '💞',
+                title: 'Relationships',
+                borderClass: 'relationships',
+                question: 'What are terms for family relationships in English?',
+                answer: '<strong>Relationships</strong> – includes: spouse (husband/wife), partner, fiancé, boyfriend/girlfriend.',
+                explanation: '✅ These terms describe romantic or marital relationships within the family context.',
+                examples: [
+                    { en: "My wife and I have been married for 10 years.", pt: "Minha esposa e eu estamos casados há 10 anos." },
+                    { en: "She is my fiancée; we are getting married next year.", pt: "Ela é minha noiva; vamos casar no próximo ano." },
+                    { en: "What does your partner do for work?", pt: "O que seu parceiro faz para trabalhar?" }
+                ],
+                tip: '💞 "Spouse" is a neutral term for husband or wife.'
+            }
+        ];
+
+        // ===== DADOS DE COMPARAÇÃO =====
+        const comparisonData = [
+            {
+                title: '⚖️ Immediate vs Extended',
+                question: 'Qual a diferença entre "immediate" e "extended" family?',
+                comparisons: [
+                    { term: 'Immediate Family', desc: 'Núcleo familiar: pais, irmãos, cônjuge, filhos' },
+                    { term: 'Extended Family', desc: 'Parentes além do núcleo: avós, tios, primos, sobrinhos' }
+                ],
+                examples: [
+                    { en: 'My immediate family includes my parents and sister.', pt: 'Minha família imediata inclui meus pais e irmã.' },
+                    { en: 'My extended family includes my aunts, uncles, and cousins.', pt: 'Minha família extensa inclui minhas tias, tios e primos.' }
+                ],
+                tip: '👪 Immediate is the core family; extended is the wider circle of relatives.'
+            },
+            {
+                title: '🤝 In-Laws vs Extended',
+                question: 'In-Laws vs Extended Family – qual a diferença?',
+                comparisons: [
+                    { term: 'In-Laws', desc: 'Parentes por casamento: sogros, cunhados' },
+                    { term: 'Extended Family', desc: 'Parentes de sangue (ou por casamento) além do núcleo: avós, tios, primos' }
+                ],
+                examples: [
+                    { en: "I have two sisters-in-law from my wife's side.", pt: 'Tenho duas cunhadas do lado da minha esposa.' },
+                    { en: 'My extended family includes my grandparents and cousins.', pt: 'Minha família extensa inclui meus avós e primos.' }
+                ],
+                tip: '🤝 In-laws are a subset of extended family, but specifically through marriage.'
+            },
+            {
+                title: '💞 Spouse vs Partner',
+                question: 'Spouse vs Partner – qual a diferença?',
+                comparisons: [
+                    { term: 'Spouse', desc: 'Cônjuge (marido/esposa) – termo formal e legal' },
+                    { term: 'Partner', desc: 'Parceiro(a) – termo mais moderno e neutro, pode ser não casado' }
+                ],
+                examples: [
+                    { en: 'My spouse and I have been together for 15 years.', pt: 'Meu cônjuge e eu estamos juntos há 15 anos.' },
+                    { en: 'I live with my partner in São Paulo.', pt: 'Moro com meu parceiro em São Paulo.' }
+                ],
+                tip: '💞 "Spouse" is legal; "partner" is more inclusive and can be unmarried.'
+            }
+        ];
+
+        // ===== PRÁTICA: 10 SEÇÕES COM 6 EXERCÍCIOS CADA =====
+        const practiceSections = [
+            {
+                title: '🔍 Prática - Identificação (Family Vocabulary)',
+                items: [
+                    { q: '1. What is your father\'s brother called?', options: ['Uncle', 'Nephew', 'Cousin'], answer: 'Uncle' },
+                    { q: '2. What is your mother\'s sister called?', options: ['Aunt', 'Cousin', 'Sister'], answer: 'Aunt' },
+                    { q: '3. What is your sister\'s son called?', options: ['Nephew', 'Niece', 'Cousin'], answer: 'Nephew' },
+                    { q: '4. What is your father\'s mother called?', options: ['Grandmother', 'Aunt', 'Mother'], answer: 'Grandmother' },
+                    { q: '5. What is your brother\'s daughter called?', options: ['Niece', 'Nephew', 'Cousin'], answer: 'Niece' },
+                    { q: '6. What is your mother\'s father called?', options: ['Grandfather', 'Uncle', 'Father'], answer: 'Grandfather' }
+                ]
+            },
+            {
+                title: '🔄 Prática - Transformação (Sentence structure)',
+                items: [
+                    { q: '1. Transforme para "immediate family": "Minha família é composta por meus pais e minha irmã."', options: ['My immediate family includes my parents and sister.', 'My extended family includes my parents and sister.', 'My family includes my parents and sister.'], answer: 'My immediate family includes my parents and sister.' },
+                    { q: '2. Transforme para "extended family": "Eu tenho muitos tios e primos."', options: ['I have a large extended family.', 'I have a large immediate family.', 'I have a large family.'], answer: 'I have a large extended family.' },
+                    { q: '3. Transforme para "in-laws": "Minha sogra é muito gentil."', options: ['My mother-in-law is very kind.', 'My mother is very kind.', 'My grandmother is very kind.'], answer: 'My mother-in-law is very kind.' },
+                    { q: '4. Transforme para "spouse": "Meu marido trabalha em casa."', options: ['My spouse works from home.', 'My husband works from home.', 'My partner works from home.'], answer: 'My spouse works from home.' },
+                    { q: '5. Substitua por "siblings": "I have two brothers and one sister."', options: ['I have three siblings.', 'I have three brothers.', 'I have three children.'], answer: 'I have three siblings.' },
+                    { q: '6. Substitua por "nephew": "Meu irmão tem um filho."', options: ['My brother has a nephew.', 'My brother has a son.', 'My brother has a child.'], answer: 'My brother has a nephew.' }
+                ]
+            },
+            {
+                title: '🔗 Prática - Conectores (Cohesion)',
+                items: [
+                    { q: '1. Complete: "I have two brothers ______ one sister."', options: ['and', 'but', 'so'], answer: 'and' },
+                    { q: '2. Complete: "My mother is kind, ______ my father is strict."', options: ['but', 'so', 'because'], answer: 'but' },
+                    { q: '3. Complete: "I study hard ______ I want to make my parents proud."', options: ['because', 'but', 'so'], answer: 'because' },
+                    { q: '4. Complete: "She worked hard, ______ she got a promotion."', options: ['so', 'but', 'because'], answer: 'so' },
+                    { q: '5. Complete: "I have a close relationship with my sister, ______ we talk every day."', options: ['and', 'but', 'because'], answer: 'and' },
+                    { q: '6. Complete: "He is my uncle, ______ he is my mother\'s brother."', options: ['because', 'so', 'but'], answer: 'because' }
+                ]
+            },
+            {
+                title: '🎤 Prática - Shadowing (Pronunciation & Rhythm)',
+                items: [
+                    { q: '1. Repita em voz alta:', options: ['My immediate family is small.', 'My extended family is small.', 'My in-laws are small.'], answer: 'My immediate family is small.', isShadowing: true },
+                    { q: '2. Repita em voz alta:', options: ['She has a large extended family.', 'She has a large immediate family.', 'She has a large in-law family.'], answer: 'She has a large extended family.', isShadowing: true },
+                    { q: '3. Repita em voz alta:', options: ['I have one brother-in-law.', 'I have one sister-in-law.', 'I have one mother-in-law.'], answer: 'I have one brother-in-law.', isShadowing: true },
+                    { q: '4. Repita em voz alta:', options: ['My grandmother is very funny.', 'My grandfather is very funny.', 'My uncle is very funny.'], answer: 'My grandmother is very funny.', isShadowing: true },
+                    { q: '5. Repita em voz alta:', options: ['My spouse is a teacher.', 'My partner is a teacher.', 'My friend is a teacher.'], answer: 'My spouse is a teacher.', isShadowing: true },
+                    { q: '6. Repita em voz alta:', options: ['My niece is coming to visit.', 'My nephew is coming to visit.', 'My cousin is coming to visit.'], answer: 'My niece is coming to visit.', isShadowing: true }
+                ]
+            },
+            {
+                title: '🔄 Prática - Paráfrase Contextual (Vocabulary flexibility)',
+                items: [
+                    { q: '1. Parafraseie: "I have one sibling."', options: ['I have one brother or sister.', 'I have one child.', 'I have one parent.'], answer: 'I have one brother or sister.' },
+                    { q: '2. Parafraseie: "She is my mother-in-law."', options: ['She is my wife\'s mother.', 'She is my mother.', 'She is my aunt.'], answer: 'She is my wife\'s mother.' },
+                    { q: '3. Parafraseie: "They are my grandparents."', options: ['They are my father\'s parents.', 'They are my parents.', 'They are my cousins.'], answer: 'They are my father\'s parents.' },
+                    { q: '4. Parafraseie: "My family is close-knit."', options: ['My family has strong bonds.', 'My family is large.', 'My family is distant.'], answer: 'My family has strong bonds.' },
+                    { q: '5. Parafraseie: "He is my sibling."', options: ['He is my brother or sister.', 'He is my cousin.', 'He is my friend.'], answer: 'He is my brother or sister.' },
+                    { q: '6. Parafraseie: "I have a large extended family."', options: ['I have many aunts, uncles, and cousins.', 'I have many brothers and sisters.', 'I have many parents.'], answer: 'I have many aunts, uncles, and cousins.' }
+                ]
+            },
+            {
+                title: '❓ Quiz - Múltipla Escolha (Retention check)',
+                items: [
+                    { q: '1. What do you call your mother\'s mother?', options: ['Grandmother', 'Aunt', 'Sister'], answer: 'Grandmother' },
+                    { q: '2. What is your uncle\'s child called?', options: ['Cousin', 'Nephew', 'Brother'], answer: 'Cousin' },
+                    { q: '3. Your father\'s brother is your ______.', options: ['Uncle', 'Grandfather', 'Cousin'], answer: 'Uncle' },
+                    { q: '4. Your sister\'s daughter is your ______.', options: ['Niece', 'Nephew', 'Cousin'], answer: 'Niece' },
+                    { q: '5. Your spouse\'s mother is your ______.', options: ['Mother-in-law', 'Stepmother', 'Grandmother'], answer: 'Mother-in-law' },
+                    { q: '6. Your brother\'s wife is your ______.', options: ['Sister-in-law', 'Sister', 'Cousin'], answer: 'Sister-in-law' }
+                ]
+            },
+            {
+                title: '💬 Prática - Diálogo Situacional (Real-world application)',
+                items: [
+                    { q: '1. A: Who is that lady? B: She is my ______ (mother\'s sister).', options: ['aunt', 'uncle', 'cousin'], answer: 'aunt' },
+                    { q: '2. A: How many ______ do you have? B: I have two brothers.', options: ['siblings', 'children', 'parents'], answer: 'siblings' },
+                    { q: '3. A: Who is he? B: He is my ______ (father\'s father).', options: ['grandfather', 'uncle', 'cousin'], answer: 'grandfather' },
+                    { q: '4. A: She is my ______ (brother\'s daughter). B: She is very cute!', options: ['niece', 'nephew', 'cousin'], answer: 'niece' },
+                    { q: '5. A: How is your ______ (husband\'s mother)? B: She is great, thanks!', options: ['mother-in-law', 'mother', 'grandmother'], answer: 'mother-in-law' },
+                    { q: '6. A: He is my ______ (sister\'s husband). B: He seems nice!', options: ['brother-in-law', 'brother', 'cousin'], answer: 'brother-in-law' }
+                ]
+            },
+            {
+                title: '💬 Prática - Expressões & Gírias (Cultural immersion)',
+                items: [
+                    { q: '1. "She is my blood" significa:', options: ['Ela é minha parente de sangue', 'Ela é minha amiga', 'Ela é minha colega'], answer: 'Ela é minha parente de sangue' },
+                    { q: '2. "We are family" significa:', options: ['Somos uma família unida', 'Somos estranhos', 'Somos amigos'], answer: 'Somos uma família unida' },
+                    { q: '3. "He is the black sheep of the family" significa:', options: ['Ele é o ovelha negra da família', 'Ele é o favorito', 'Ele é o mais velho'], answer: 'Ele é o ovelha negra da família' },
+                    { q: '4. "Like father, like son" significa:', options: ['Filho de peixe, peixinho é', 'O pai é igual ao filho', 'O pai é diferente do filho'], answer: 'Filho de peixe, peixinho é' },
+                    { q: '5. "She is my other half" significa:', options: ['Ela é minha alma gêmea', 'Ela é minha irmã', 'Ela é minha mãe'], answer: 'Ela é minha alma gêmea' },
+                    { q: '6. "He is a family man" significa:', options: ['Ele é um homem de família', 'Ele é um homem solteiro', 'Ele é um homem de negócios'], answer: 'Ele é um homem de família' }
+                ]
+            },
+            {
+                title: '🌐 Prática - Tradução / Retrotradução (Precision)',
+                items: [
+                    { q: '1. "Meu avô é muito sábio."', options: ['My grandfather is very wise.', 'My father is very wise.', 'My uncle is very wise.'], answer: 'My grandfather is very wise.' },
+                    { q: '2. "Ela é minha cunhada."', options: ['She is my sister-in-law.', 'She is my sister.', 'She is my cousin.'], answer: 'She is my sister-in-law.' },
+                    { q: '3. "Eu tenho dois irmãos."', options: ['I have two siblings.', 'I have two children.', 'I have two parents.'], answer: 'I have two siblings.' },
+                    { q: '4. "O filho da minha irmã é meu sobrinho."', options: ['My sister\'s son is my nephew.', 'My sister\'s daughter is my niece.', 'My brother\'s son is my nephew.'], answer: 'My sister\'s son is my nephew.' },
+                    { q: '5. "Minha família é muito unida."', options: ['My family is very close-knit.', 'My family is very large.', 'My family is very distant.'], answer: 'My family is very close-knit.' },
+                    { q: '6. "Ele é meu sogro."', options: ['He is my father-in-law.', 'He is my father.', 'He is my grandfather.'], answer: 'He is my father-in-law.' }
+                ]
+            }
+        ];
+
+        // ===== RENDERIZA FLASHCARDS =====
+        function renderFlashcards() {
+            const container = document.getElementById('flashcardContainer');
+            let html = '';
+
+            // Flashcards principais
+            flashcardData.forEach(card => {
+                let examplesHtml = '';
+                card.examples.forEach((ex, idx) => {
+                    examplesHtml += `
+                        <div class="example-item">
+                            <div class="example-text">
+                                <span class="example-en">${ex.en}</span>
+                                <span class="example-pt">→ ${ex.pt}</span>
+                            </div>
+                            <div class="audio-row">
+                                <button class="audio-btn" data-phrase="${ex.en}" data-accent="us">🇺🇸 US</button>
+                                <button class="audio-btn" data-phrase="${ex.en}" data-accent="uk">🇬🇧 UK</button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                    <div class="flashcard ${card.borderClass}" onclick="revealContent(this)">
+                        <div class="flashcard-header"><span class="emoji">${card.emoji}</span> ${card.title}</div>
+                        <div class="content">
+                            <div class="question">${card.question}</div>
+                            <div class="content">
+                                <div class="answer">${card.answer}</div>
+                                <div class="content">
+                                    <div class="explanation">${card.explanation}</div>
+                                    <div class="content">
+                                        <div class="examples">
+                                            <p><strong>Exemplos:</strong></p>
+                                            ${examplesHtml}
+                                        </div>
+                                        <div class="tip">${card.tip}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Flashcards de comparação
+            comparisonData.forEach(comp => {
+                let compGridHtml = `
+                    <div class="comparison-grid">
+                        ${comp.comparisons.map(c => `
+                            <div class="comp-item">
+                                <strong>${c.term}</strong>
+                                <div class="comp-desc">${c.desc}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                let compExamplesHtml = comp.examples.map(ex => `
+                    <div class="example-item">
+                        <div class="example-text">
+                            <span class="example-en">${ex.en}</span>
+                            <span class="example-pt">→ ${ex.pt}</span>
+                        </div>
+                        <div class="audio-row">
+                            <button class="audio-btn" data-phrase="${ex.en}" data-accent="us">🇺🇸 US</button>
+                            <button class="audio-btn" data-phrase="${ex.en}" data-accent="uk">🇬🇧 UK</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                html += `
+                    <div class="flashcard comparison" onclick="revealContent(this)">
+                        <div class="flashcard-header"><span class="emoji">${comp.title.split(' ')[0]}</span> ${comp.title}</div>
+                        <div class="content">
+                            <div class="question">${comp.question}</div>
+                            <div class="content">
+                                ${compGridHtml}
+                                <div class="examples">
+                                    <p><strong>Exemplos:</strong></p>
+                                    ${compExamplesHtml}
+                                </div>
+                                <div class="tip">${comp.tip}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Flashcards de prática (10 seções)
+            practiceSections.forEach((section, sectionIdx) => {
+                let practiceItemsHtml = '';
+                section.items.forEach((item, idx) => {
+                    const optionsHtml = item.options.map(opt => 
+                        `<li onclick="checkAnswer(this, '${opt.replace(/'/g, "\\'")}')">${opt}</li>`
+                    ).join('');
+                    
+                    let extraContent = '';
+                    if (item.isShadowing) {
+                        extraContent = `
+                            <div class="shadowing-text">🎤 Repita em voz alta: <strong>"${item.options[0]}"</strong></div>
+                            <div class="audio-row">
+                                <button class="audio-btn" data-phrase="${item.options[0]}" data-accent="us">🇺🇸 US</button>
+                                <button class="audio-btn" data-phrase="${item.options[0]}" data-accent="uk">🇬🇧 UK</button>
+                            </div>
+                        `;
+                    }
+                    
+                    practiceItemsHtml += `
+                        <div class="practice-item">
+                            <div class="practice-question">${item.q}</div>
+                            ${extraContent}
+                            <ul class="quiz-options">${optionsHtml}</ul>
+                            <div class="practice-answer">✅ <strong>${item.answer}</strong></div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                    <div class="flashcard practice" onclick="revealContent(this)">
+                        <div class="flashcard-header"><span class="emoji">📝</span> ${section.title}</div>
+                        <div class="content">
+                            <div class="question">${section.title}</div>
+                            <div class="content">
+                                <div class="practice-content">
+                                    ${practiceItemsHtml}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // ===== FUNÇÕES DE INTERAÇÃO =====
+        function revealContent(card) {
+            // Se o clique veio de um botão de áudio, não faz nada (deixa o card aberto)
+            if (event && event.target && event.target.closest('.audio-btn')) {
+                return;
+            }
+            
+            const contents = card.querySelectorAll('.content');
+            let foundActive = false;
+            contents.forEach(content => {
+                if (!foundActive && !content.classList.contains('active')) {
+                    content.classList.add('active');
+                    foundActive = true;
+                } else if (foundActive) {
+                    content.classList.remove('active');
+                }
+            });
+            if (!foundActive) {
+                contents.forEach(content => content.classList.remove('active'));
+                if (!card.classList.contains('practice')) {
+                    if (contents[0]) contents[0].classList.add('active');
+                }
+            }
+        }
+
+        function checkAnswer(element, correctAnswer) {
+            const selected = element.textContent.trim();
+            const isCorrect = selected === correctAnswer;
+            const parent = element.parentElement;
+            const options = parent.querySelectorAll('li');
+            options.forEach(opt => opt.classList.remove('correct', 'incorrect'));
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.textContent.trim() === correctAnswer) opt.classList.add('correct');
+                });
+            }
+            const answerDiv = parent.nextElementSibling;
+            if (answerDiv && answerDiv.classList.contains('practice-answer')) {
+                answerDiv.classList.add('active');
+            }
+            event.stopPropagation();
+        }
+
+        function filterCards(category) {
+            const cards = document.querySelectorAll('.flashcard');
+            cards.forEach(card => {
+                if (category === 'all') {
+                    card.classList.remove('hidden');
+                } else if (card.classList.contains(category)) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // ===== ÁUDIO: Web Speech API =====
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('.audio-btn');
+            if (!btn) return;
+            
+            // Impede a propagação para não fechar o card
+            e.stopPropagation();
+            
+            const phrase = btn.dataset.phrase;
+            const accent = btn.dataset.accent;
+            if (!phrase) return;
+            
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            
+            const utterance = new SpeechSynthesisUtterance(phrase);
+            utterance.lang = accent === 'uk' ? 'en-GB' : 'en-US';
+            utterance.rate = 0.9;
+            utterance.pitch = 1.0;
+            
+            const voices = window.speechSynthesis.getVoices();
+            if (voices.length > 0) {
+                let selectedVoice = voices.find(v => v.lang.startsWith(accent === 'uk' ? 'en-GB' : 'en-US'));
+                if (selectedVoice) utterance.voice = selectedVoice;
+            }
+            
+            btn.classList.add('playing');
+            utterance.onend = () => btn.classList.remove('playing');
+            utterance.onerror = () => btn.classList.remove('playing');
+            
+            window.speechSynthesis.speak(utterance);
+        });
+
+        // ===== INICIALIZAÇÃO =====
+        document.addEventListener('DOMContentLoaded', () => {
+            renderFlashcards();
+            
+            if (window.speechSynthesis) {
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = () => {
+                    window.speechSynthesis.getVoices();
+                };
+            }
+            
+            const firstCard = document.querySelector('.flashcard');
+            if (firstCard) {
+                const firstContent = firstCard.querySelector('.content');
+                if (firstContent) firstContent.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>
